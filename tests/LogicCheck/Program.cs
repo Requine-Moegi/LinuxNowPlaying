@@ -41,7 +41,7 @@ var options = new TitleFormatter.Options(
     TitleFormatter.DefaultFormat, 32, false, false, Vector3.Zero, false, Vector3.Zero, true, false, "");
 var shown = TitleFormatter.Decide(options, snap);
 Check(shown.Kind == TitleFormatter.ActionKind.Show, "playing shows");
-Check(shown.Text == "♪ Song - Artist", "default format");
+Check(shown.Text == "♪ Song", "default format");
 Check(shown.Json.Contains("\"IsPrefix\":false", StringComparison.Ordinal), "suffix json");
 Check(shown.Json.Contains("\"IsOriginal\":false", StringComparison.Ordinal), "not original");
 Check(!shown.Json.Contains("\"Color\"", StringComparison.Ordinal), "no color by default");
@@ -55,7 +55,7 @@ Check(coloredDecision.Json.Contains("\"Glow\"", StringComparison.Ordinal), "glow
 
 using (var doc = JsonDocument.Parse(coloredDecision.Json))
 {
-    Check(doc.RootElement.GetProperty("Title").GetString() == "♪ Song - Artist", "title roundtrip");
+    Check(doc.RootElement.GetProperty("Title").GetString() == "♪ Song", "title roundtrip");
     Check(doc.RootElement.GetProperty("Color").GetProperty("Y").GetDouble() == 0.5, "color y");
 }
 
@@ -64,6 +64,15 @@ var truncated = TitleFormatter.Truncate(longTitle, 32);
 Check(truncated.Length == 32 && truncated.EndsWith('…'), "truncate to 32 with ellipsis");
 Check(TitleFormatter.Truncate(longTitle, 100).Length == 32, "honorific cap");
 Check(TitleFormatter.Truncate("a\nb\u0001c", 32) == "abc", "strip controls");
+
+var longSnap = snap with { Title = longTitle };
+var longShown = TitleFormatter.Decide(options, longSnap);
+Check(longShown.Text == "♪ " + new string('a', 29) + "…", "default format truncates the title");
+Check(longShown.Text.Length == 32, "default truncated length");
+
+var customLong = TitleFormatter.Decide(options with { Format = "{title} - {artist}" }, longSnap);
+Check(customLong.Text == new string('a', 22) + "… - Artist", "custom format keeps the artist and cuts the title");
+Check(customLong.Text.Length == 32, "custom truncated length");
 
 var quoted = snap with { Title = "say \"hi\"", Artist = "café" };
 var quotedText = TitleFormatter.ApplyFormat("{title}|{artist}|{album}|{player}", quoted);

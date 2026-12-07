@@ -103,7 +103,7 @@ public sealed class SettingsWindow : Window, IDisposable
             config.Save();
         }
 
-        ImGui.TextDisabled("Tokens: {title} {artist} {album} {player}");
+        ImGui.TextDisabled("Default: ♪ {title}. Tokens: {title} {artist} {album} {player}");
 
         var length = config.MaxLength;
         if (length < 1)
@@ -116,7 +116,7 @@ public sealed class SettingsWindow : Window, IDisposable
             config.Save();
         }
 
-        ImGui.TextDisabled($"Honorific rejects titles longer than {TitleFormatter.HonorificMaxTitleLength} characters.");
+        ImGui.TextDisabled($"The song title is shortened with … so the whole title stays within this length. Honorific's limit is {TitleFormatter.HonorificMaxTitleLength}.");
 
         var prefix = config.IsPrefix;
         if (ImGui.RadioButton("Suffix", !prefix))

@@ -10,7 +10,7 @@ public static class TitleFormatter
     // Honorific Plugin.MaxTitleLength. CustomTitle.IsValid rejects anything longer, and any control character.
     public const int HonorificMaxTitleLength = 32;
 
-    public const string DefaultFormat = "♪ {title} - {artist}";
+    public const string DefaultFormat = "♪ {title}";
 
     public const string Ellipsis = "…";
 
@@ -44,7 +44,7 @@ public static class TitleFormatter
                 : new Decision(ActionKind.Clear, string.Empty, string.Empty);
         }
 
-        var text = Truncate(ApplyFormat(options.Format, snapshot), options.MaxLength);
+        var text = FormatTitle(options.Format, snapshot, options.MaxLength);
         if (text.Length == 0)
         {
             return options.KeepLastWhenHidden
@@ -106,14 +106,56 @@ public static class TitleFormatter
         return sb.ToString();
     }
 
+    // The length cap is the whole string Honorific will accept. Characters are removed from {title}, and … is added there.
+    public static string FormatTitle(string? format, NowPlayingSnapshot snapshot, int maxLength)
+    {
+        var max = ClampLength(maxLength);
+        var cleaned = snapshot with
+        {
+            Title = StripControls(snapshot.Title ?? string.Empty),
+            Artist = StripControls(snapshot.Artist ?? string.Empty),
+            Album = StripControls(snapshot.Album ?? string.Empty),
+            Player = StripControls(snapshot.Player ?? string.Empty),
+        };
+
+        var full = ApplyFormat(format, cleaned);
+        if (full.Length <= max)
+            return full;
+
+        if (string.IsNullOrEmpty(format))
+            format = DefaultFormat;
+        if (!format.Contains("{title}", StringComparison.Ordinal))
+            return Truncate(full, max);
+
+        var title = cleaned.Title ?? string.Empty;
+        var withoutTitle = ApplyFormat(format, cleaned with { Title = string.Empty });
+        if (withoutTitle.Length > max || title.Length == 0)
+            return Truncate(withoutTitle, max);
+
+        var best = withoutTitle;
+        var low = 0;
+        var high = title.Length - 1;
+        while (low <= high)
+        {
+            var mid = (low + high) / 2;
+            var candidate = ApplyFormat(format, cleaned with { Title = TitlePiece(title, mid) });
+            if (candidate.Length <= max)
+            {
+                best = candidate;
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid - 1;
+            }
+        }
+
+        return best;
+    }
+
     public static string Truncate(string text, int maxLength)
     {
-        var max = maxLength;
-        if (max < 1)
-            max = 1;
-        if (max > HonorificMaxTitleLength)
-            max = HonorificMaxTitleLength;
-
+        var max = ClampLength(maxLength);
         var cleaned = StripControls(text);
         if (cleaned.Length <= max)
             return cleaned;
@@ -142,6 +184,27 @@ public static class TitleFormatter
             AppendVector(sb, "Glow", options.Glow);
         sb.Append('}');
         return sb.ToString();
+    }
+
+    private static int ClampLength(int maxLength)
+    {
+        if (maxLength < 1)
+            return 1;
+        if (maxLength > HonorificMaxTitleLength)
+            return HonorificMaxTitleLength;
+        return maxLength;
+    }
+
+    // keep is how many title characters to retain before the ellipsis. Zero keeps only the ellipsis.
+    private static string TitlePiece(string title, int keep)
+    {
+        if (keep >= title.Length)
+            return title;
+        if (keep > 0 && char.IsHighSurrogate(title[keep - 1]))
+            keep--;
+        if (keep <= 0)
+            return Ellipsis;
+        return title[..keep] + Ellipsis;
     }
 
     private static bool ShouldShow(Options options, NowPlayingSnapshot snapshot)

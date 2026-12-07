@@ -42,7 +42,7 @@ The plugin polls about once a second. It parses the file again only when the mod
 2. `Z:\run\user\<uid>\linux-nowplaying\nowplaying.json` for `UID` when that variable is set, then for uids 1000 through 1010
 3. `Z:\tmp\linux-nowplaying\nowplaying.json`
 
-Default title format is `♪ {title} - {artist}`. Tokens are `{title}`, `{artist}`, `{album}`, and `{player}`. The length setting defaults to 32. Honorific's `Plugin.MaxTitleLength` is 32, and `CustomTitle.IsValid` rejects a longer string and any control character, so the setting cannot go above 32. Longer text is cut and `…` is added so the result stays within that cap. Control characters are removed.
+Default title format is `♪ {title}`. The format string is still configurable. Tokens are `{title}`, `{artist}`, `{album}`, and `{player}`. The length setting defaults to 32. Honorific's `Plugin.MaxTitleLength` is 32, and `CustomTitle.IsValid` rejects a longer string and any control character, so the setting cannot go above 32. When the result is longer than that, the song title is shortened and `…` is added to the title. The rest of the format stays. Control characters are removed.
 
 Color and glow are off by default. When enabled they are sent as Honorific `TitleData` `Color` and `Glow` (`{"X","Y","Z"}` vectors). Prefix or suffix is `TitleData.IsPrefix`.
 
