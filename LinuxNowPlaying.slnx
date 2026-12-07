@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="LinuxNowPlaying.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="tests/LogicCheck/LogicCheck.csproj" />
+</Solution>

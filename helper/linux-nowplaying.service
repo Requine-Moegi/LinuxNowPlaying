@@ -1,0 +1,12 @@
+[Unit]
+Description=Linux Now Playing metadata writer
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/linux-nowplaying.sh
+Restart=always
+RestartSec=2
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,34 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <Version>1.0.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Authors>Moegi</Authors>
+    <Author>Moegi</Author>
+    <Company>Moegi</Company>
+    <Name>Linux Now Playing</Name>
+    <Punchline>Shows the track playing on the Linux host as your character title.</Punchline>
+    <Description>Reads now-playing JSON written by a host playerctl helper and sets the local player's title through Honorific. For FFXIV under Wine (XIVLauncher / xlcore).</Description>
+    <RepoUrl>https://github.com/Requine-Moegi/LinuxNowPlaying</RepoUrl>
+    <IconUrl>https://raw.githubusercontent.com/Requine-Moegi/MoegiPlugins/main/icons/LinuxNowPlaying.png</IconUrl>
+    <Tags>linux;mpris;honorific;title</Tags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <None Remove="tests/**" />
+    <Content Remove="tests/**" />
+    <EmbeddedResource Remove="tests/**" />
+    <Content Include="images\icon.png" Link="images\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>
